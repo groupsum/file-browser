@@ -12,6 +12,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: >-
+    ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/ci.yml@') &&
+      format('pr-ci.yml-{0}', github.event.pull_request.number) ||
+      format('run-ci.yml-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/ci.yml@') }}
+
 jobs:
   pnpm:
     uses: cobycloud/actions/.github/workflows/reusable-pnpm-monorepo-ci.yml@main
